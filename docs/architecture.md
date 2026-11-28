@@ -7,53 +7,70 @@
 The SRE Incident Lab runs locally on a Windows 11 notebook using WSL2,
 Docker Desktop and a single-node kind Kubernetes cluster.
 
-The architecture was intentionally designed to keep the laboratory lightweight,
+The architecture was designed to keep the laboratory lightweight,
 reproducible and initially free of cloud infrastructure costs.
 
 ## Current environment
 
-The components currently implemented are:
+The currently implemented architecture includes:
 
 - Windows 11 as the host operating system;
 - WSL2 with Ubuntu as the development environment;
 - Docker Desktop as the container platform;
-- kind for the local Kubernetes cluster;
-- a single Kubernetes node named `sre-lab-control-plane`;
-- kubectl for cluster administration;
-- Helm for application packaging and release management;
-- Terraform for infrastructure and platform automation.
+- kind as the local Kubernetes environment;
+- a single node named `sre-lab-control-plane`;
+- containerd as the container runtime;
+- kubectl for Kubernetes administration;
+- Helm for application release management;
+- Terraform for infrastructure and platform automation;
+- Incident API running in the `sre-lab` namespace;
+- Metrics Server running in `kube-system`;
+- Terraform-managed namespace `sre-lab-tf`;
+- ResourceQuota `sre-lab-quota`.
 
-## Planned application architecture
+## Infrastructure as Code
 
-The application workload will be isolated in the `sre-lab` namespace.
+Terraform manages platform components using two providers.
 
-Planned components include:
+The Kubernetes provider manages:
 
-- Incident API;
-- Kubernetes Deployment and Service;
-- health probes;
-- resource requests and limits;
-- Horizontal Pod Autoscaler;
-- Datadog monitoring and observability components.
+- namespace `sre-lab-tf`;
+- ResourceQuota `sre-lab-quota`.
+
+The Helm provider manages:
+
+- Metrics Server in the `kube-system` namespace.
+
+The application itself continues to be managed as a Helm release in the
+`sre-lab` namespace.
+
+This separation keeps application lifecycle and platform infrastructure
+independent.
 
 ## Observability
 
-Datadog will be introduced later in the project to collect and correlate:
+Datadog is the next planned layer of the laboratory.
 
-- infrastructure metrics;
-- Kubernetes metrics and events;
+The planned architecture includes:
+
+- Datadog Agent;
+- Datadog Cluster Agent;
+- infrastructure and Kubernetes metrics;
 - application logs;
-- application traces;
-- alerts and SLO information.
+- APM and distributed traces;
+- dashboards;
+- monitors;
+- alerts;
+- SLOs.
 
-The Datadog trial will only be activated during the observability phase of the
-project.
+The Datadog components remain represented with dashed lines in the architecture
+until they are implemented.
 
 ## Diagram convention
 
-Solid lines represent components that are already implemented.
+Solid lines represent components and integrations already implemented.
 
-Dashed lines represent components planned for later phases of the project.
+Dashed lines represent components planned for later phases.
 
 ## Editable source
 
